@@ -19,7 +19,10 @@ ensure_stock_backup(){
   cur=$(md5of "$dst")
   if [ -f "$base" ]; then
     old=$(md5of "$base")
-    if [ "$old" = "$cur" ]; then echo "backup ok: $base ($cur)"; return 0; fi
+    if [ "$old" = "$cur" ]; then
+      [ -f "$base.md5" ] || echo "$cur" > "$base.md5"   # heal missing sidecar
+      echo "backup ok: $base ($cur)"; return 0
+    fi
     rot="$base.rot.$(date +%Y%m%d-%H%M%S)"
     mv -f "$base" "$rot"; [ -f "$base.md5" ] && mv -f "$base.md5" "$rot.md5" || true
     echo "rotated stale backup -> $rot ($old)"
