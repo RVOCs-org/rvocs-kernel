@@ -1,0 +1,8 @@
+work/
+artifacts/
+*.ko
+*.ko.zst
+*.o
+*.cmd
+logs/
+.DS_Store

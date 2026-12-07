@@ -1,0 +1,10 @@
+rvocs-kernel - RVOCs host kernel enablement layer
+
+License boundary (intentional, do not merge):
+  * Tooling (kb, lib/, ci/, tests/, docs/):            Apache-2.0, see LICENSE
+  * Patch files and the kernel module toolchain imported under series/
+    (patches, build/install/verify/restore scripts, dkms templates): GPL-2.0,
+    see LICENSE.patches and series/*/LICENSE.
+
+Rationale: patches modify GPL-2.0 kernel sources and the imported module kit
+derives from them; the surrounding orchestration is independent tooling.
