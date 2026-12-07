@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# kb - single entry point for the RVOCs host kernel enablement layer.
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")" && pwd)
+. "$ROOT/lib/common.sh"
+. "$ROOT/lib/module.sh"
+
+usage(){ cat <<'U'
+usage: kb <command>
+
+  list                                     declared series (id, delivery, upstream, patches)
+  plan     --series <id> [--kver K]        resolve patches/source/artifact for one target
+  module   <build|install|verify|restore> --series <id> [tool args]
+  kernel   <fetch|apply|build|package>     NOT IMPLEMENTED (see docs/ROADMAP.md)
+  help
+
+delivery=module  -> out-of-tree amdgpu.ko build against the distro kernel source
+delivery=kernel  -> full kernel rebuild (needs core-kernel patches; not yet implemented)
+U
+}
+cmd_list(){
+  printf '%-28s %-9s %-11s %-8s %s\n' SERIES DELIVERY UPSTREAM PATCHES PATH
+  local d
+  for d in $(series_dirs); do
+    printf '%-28s %-9s %-11s %-8s %s\n' "$(meta "$d" id)" "$(meta "$d" delivery)" \
+      "$(meta_nested "$d" status)" "$(patch_count "$d")" "${d#"$ROOT"/}"
+  done
+}
+cmd_plan(){
+  local d="" kver=$KVER
+  while [ $# -gt 0 ]; do case "$1" in
+    --series) d=$(resolve_series "$2"); shift 2 ;;
+    --kver)   kver=$2; shift 2 ;;
+    *) die "plan: unknown arg '$1'" ;;
+  esac; done
+  [ -n "$d" ] || die "plan: --series required"
+  echo "series    : $(meta "$d" id)  ($(meta "$d" delivery), line $(meta "$d" line))"
+  echo "dir       : ${d#"$ROOT"/}"
+  echo "applies_to: arch=$(meta_nested "$d" arch) kernel=$(meta_nested "$d" kernel) gpu=$(meta_nested "$d" gpu)"
+  echo "upstream  : $(meta_nested "$d" status)${link:+ $link}"
+  echo "patches   :   (quilt order from patches/series)"
+  grep -vE '^[[:space:]]*(#|$)' "$d/patches/series" 2>/dev/null | sed 's/^/  - /'
+  echo "kernel    : $kver"
+  echo "work      : $KB_WORK   (overridable: KB_WORK=...)"
+  local sd; sd=$(ls -d "$KB_WORK"/src/ksrc-* 2>/dev/null | head -1)
+  echo "source    : ${sd:-$KB_WORK/src/ksrc-<ver> (not fetched)}  [kb module build fetches]"
+  echo "artifact  : $KB_WORK/out/amdgpu_p2p.ko.zst"
+  echo "backup    : /root/amdgpu_stock_$kver.ko.zst (+ .md5 sidecar)"
+  echo "next      : kb module build   --series $(meta "$d" id)"
+  echo "            kb module install --series $(meta "$d" id) $KB_WORK/out/amdgpu_p2p.ko.zst"
+  echo "            sudo reboot && kb module verify --series $(meta "$d" id)"
+}
+cmd_module(){
+  local action=${1:-}; shift || true
+  [ -n "$action" ] || die "module: action required (build|install|verify|restore)"
+  local d="" rest=()
+  while [ $# -gt 0 ]; do case "$1" in
+    --series) d=$(resolve_series "$2"); shift 2 ;;
+    *) rest+=("$1"); shift ;;
+  esac; done
+  [ -n "$d" ] || die "module: --series required"
+  kb_module "$action" "$d" ${rest[@]+"${rest[@]}"}
+}
+case "${1:-help}" in
+  list)   cmd_list ;;
+  plan)   shift; cmd_plan "$@" ;;
+  module) shift; cmd_module "$@" ;;
+  kernel) die "kernel pipeline not implemented yet: it ships with the first core-kernel patch (docs/ROADMAP.md)" ;;
+  ''|help|-h|--help) usage ;;
+  *) usage; exit 2 ;;
+esac

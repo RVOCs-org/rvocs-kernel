@@ -1,0 +1,24 @@
+id: amdkfd-indirect-link
+title: KFD must not skip direct P2P links when an indirect link cannot be built
+delivery: module            # all touched paths compile into amdgpu.ko
+line: '7.0'
+paths:
+  - drivers/gpu/drm/amd/amdkfd/kfd_topology.c
+  - drivers/gpu/drm/amd/amdgpu/amdgpu_device.c   # optional diagnostic patch (7002, opt-in)
+applies_to:
+  arch: [riscv64, x86_64, aarch64]
+  kernel: '>=6.8 <8.0'
+  gpu: [gfx1201, gfx1200]
+upstream:
+  status: pending           # pending | submitted | merged | never
+  link: ''                  # lore/amd-gfx thread once sent
+  fixes: ''                 # commit being fixed, if known
+  rationale: >-
+    On non-x86 platforms kfd_crat.c never emits a CPU<->CPU IO-Link, so
+    kfd_create_indirect_link_prop() always returns -ENOMEM and the original
+    "if (ret < 0) goto out;" also skipped direct P2P link creation.
+verify:
+  compile: [vermagic-match, marker-present]
+  runtime: [kfd-p2p-links, hip-peer-bw]     # hardware stage, never in CI
+toolchain: scripts/          # imported kit; step 3 hoists to lib/module
+evidence: evidence/amdkfd-indirect-link/
