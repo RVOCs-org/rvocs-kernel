@@ -1,0 +1,3 @@
+# Applied by scripts/build.sh. 7002 is opt-in (--with-debug), keep it commented.
+7001-drm-amdkfd-dont-abort-topology-on-indirect-link.patch
+#7002-drm-amdgpu-p2pchk-diagnostics.patch

@@ -1,0 +1,11 @@
+work/
+out/
+*.ko
+*.ko.zst
+*.o
+*.mod
+*.mod.c
+.tmp_versions/
+*.deb
+*.rpm
+tags
