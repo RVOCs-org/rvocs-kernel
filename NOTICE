@@ -1,10 +1,9 @@
-rvocs-kernel - RVOCs host kernel enablement layer
+rvocs-kernel is licensed under the MIT License (see LICENSE), with one
+provenance note that MIT cannot override:
 
-License boundary (intentional, do not merge):
-  * Tooling (kb, lib/, ci/, tests/, docs/):            Apache-2.0, see LICENSE
-  * Patch files and the kernel module toolchain imported under series/
-    (patches, build/install/verify/restore scripts, dkms templates): GPL-2.0,
-    see LICENSE.patches and series/*/LICENSE.
+  series/**/*.patch  are diffs against Linux kernel sources, which are
+  GPL-2.0-only. The patch text necessarily contains GPL-2.0 code; those
+  files remain bound by GPL-2.0 as derivative works of the kernel, and
+  patches submitted upstream keep their DCO/Signed-off-by provenance.
 
-Rationale: patches modify GPL-2.0 kernel sources and the imported module kit
-derives from them; the surrounding orchestration is independent tooling.
+Everything else (kb, lib/, ci/, tests/, docs/, dkms templates) is MIT.

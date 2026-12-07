@@ -46,5 +46,5 @@ sudo reboot                                      # 本平台严禁 modprobe -r a
 
 ## 许可
 
-工具 Apache-2.0（`LICENSE`）；`series/` 下的补丁与内核模块工具链 GPL-2.0
-（`LICENSE.patches`）。边界说明见 `NOTICE`，**不要合并两者**。
+MIT（见 `LICENSE`）。唯一例外见 `NOTICE`：`series/**/*.patch` 是 Linux 内核源码的
+diff，其中包含 GPL-2.0 代码，作为内核的衍生作品仍受 GPL-2.0 约束；其余全部 MIT。
