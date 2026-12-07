@@ -1,4 +1,4 @@
-# rvocs-kfd-p2p
+# amdkfd-indirect-link（原 rvocs-kfd-p2p，已并入 rvocs-kernel）
 
 在 **非 x86** 主机上为 AMD RDNA4（gfx1201 / R9700）恢复 **PCIe 直连 P2P** 的内核侧使能工具。
 
@@ -31,7 +31,8 @@
 ## 快速开始
 
 ```bash
-git clone git@github.com:RVOCs-org/rvocs-kfd-p2p.git && cd rvocs-kfd-p2p
+git clone git@github.com:RVOCs-org/rvocs-kernel.git
+cd rvocs-kernel/series/7.0/amdkfd-indirect-link && cd rvocs-kfd-p2p
 
 # 1) 为当前运行内核重建补丁模块（自动按发行版取内核源码）
 bash scripts/build.sh                 # 产物: work/out/amdgpu_p2p.ko.zst

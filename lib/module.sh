@@ -1,7 +1,7 @@
 # Module-delivery pipeline: delegates to the per-series toolchain imported under
 # series/<line>/<id>/scripts. Step 3 hoists this toolchain into lib/module/ when
 # the second series appears; until then delegation keeps behaviour identical to
-# the validated rvocs-kfd-p2p implementation.
+# the implementation validated earlier as rvocs-kfd-p2p (now archived in favour of this repo).
 module_tool(){ local d=$1; echo "$d/scripts/$2.sh"; }
 kb_module(){
   local action=$1 d=$2; shift 2
