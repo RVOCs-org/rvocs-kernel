@@ -67,6 +67,20 @@ sudo bash scripts/restore.sh          # 或 --reinstall
 - 同一 PCIe Switch（或同一 host bridge 白名单）——跨 PCI 域的 P2P 属硬件限制；
 - Secure Boot 开启时模块需签名 + MOK 登记，否则 `modprobe` 拒绝加载。
 
+## DKMS 形态的实测行为（Ubuntu 26.04 / dkms 3.2.2 验证）
+
+- `install.sh --dkms` 会把 **in-tree 的 `amdgpu.ko.zst` 归档并移走**，改为在
+  `/lib/modules/$KVER/updates/dkms/amdgpu.ko.zst` 提供模块（安装输出：
+  `Found pre-existing ... archiving for uninstallation` / `(Original modules exist)`）。
+  这是 DKMS 覆盖 in-tree 模块的正常行为，**不是覆盖损坏**。
+- DKMS 安装时会自动 `depmod` + `update-initramfs`（日志可见），因此 initramfs 里也是补丁模块。
+- `restore.sh`（`dkms remove`）会把**原厂模块原样放回**并重建 initramfs；实测恢复后
+  in-tree 文件大小/时间戳与安装前一致。
+- 若 `/var/lib/dkms` 状态丢失导致 in-tree 模块缺失，用 `restore.sh --reinstall`
+  （`apt install --reinstall linux-modules-$KVER`）兜底。
+- 版本号来自 `PKGVER`（默认 `1.0`）；`dkms status` 应显示 `rvocs-kfd-p2p/1.0`。
+  历史 bug（`@PKGVER@` 未替换、旧版本残留、`/usr/src` 副本未清）已在 c9e5edc 修复。
+
 ## 关键纪律
 
 1. **严禁 `modprobe -r amdgpu`**：该平台 rmmod 会卡在 PSP 训练，只能物理断电。换模块一律重启。
