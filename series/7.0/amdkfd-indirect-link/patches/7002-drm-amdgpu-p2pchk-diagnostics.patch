@@ -1,0 +1,26 @@
+From: RVOCs <dev@rvocs.local>
+Subject: [PATCH] drm/amdgpu: log the four peer-accessibility gates (P2PCHK)
+
+Diagnostic only, no functional change. amdgpu_device_is_peer_accessible()
+returns pcie_p2p && is_large_bar && p2p_access && p2p_addressable; when a
+peer is rejected there is no way to tell which gate failed from dmesg.
+Enable with scripts/build.sh --with-debug.
+---
+ drivers/gpu/drm/amd/amdgpu/amdgpu_device.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c
+--- a/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c
++++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c
+@@ -7029,6 +7029,11 @@ bool amdgpu_device_is_peer_accessible(struct amdgpu_device *adev,
+ 		p2p_addressable = !(adev->gmc.aper_base & address_mask ||
+ 				     aper_limit & address_mask);
+ 	}
++	dev_info(adev->dev, "P2PCHK: peer=%s pcie_p2p=%d p2p_access=%d c2c=%d large_bar=%d real=%llx vis=%llx addr=%d\n",
++		 pci_name(peer_adev->pdev), (int)pcie_p2p, (int)p2p_access,
++		 (int)adev->gmc.xgmi.connected_to_cpu, (int)is_large_bar,
++		 (unsigned long long)adev->gmc.real_vram_size,
++		 (unsigned long long)adev->gmc.visible_vram_size, (int)p2p_addressable);
+ 	return pcie_p2p && is_large_bar && p2p_access && p2p_addressable;
+ #else
+ 	return false;

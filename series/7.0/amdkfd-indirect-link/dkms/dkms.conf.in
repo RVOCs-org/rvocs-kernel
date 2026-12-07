@@ -1,0 +1,8 @@
+PACKAGE_NAME="rvocs-kfd-p2p"
+PACKAGE_VERSION="@PKGVER@"
+BUILT_MODULE_NAME[0]="amdgpu"
+BUILT_MODULE_LOCATION[0]="drivers/gpu/drm/amd/amdgpu"
+DEST_MODULE_LOCATION[0]="/updates/dkms"
+MAKE[0]="make -C /lib/modules/${kernelver}/build M=@SRCDIR@ modules"
+CLEAN="make -C /lib/modules/${kernelver}/build M=@SRCDIR@ clean"
+AUTOINSTALL="yes"

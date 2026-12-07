@@ -1,0 +1,34 @@
+name: compile-matrix
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: ubuntu:22.04 }
+          - { image: ubuntu:24.04 }
+          - { image: ubuntu:26.04 }
+          - { image: debian:13 }
+          - { image: rockylinux:9, experimental: true }
+    continue-on-error: ${{ matrix.experimental == true }}
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps + kernel source/headers
+        run: |
+          if command -v apt-get >/dev/null; then
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq build-essential coccinelle linux-headers-generic linux-source zstd patch libelf-dev bc >/dev/null
+          else
+            dnf install -y gcc make patch zstd kernel-devel dnf-plugins-core >/dev/null
+            dnf config-manager --set-enabled crb >/dev/null 2>&1 || true
+          fi
+      - name: build (compile-only, no GPU)
+        run: |
+          KVER=$(ls /lib/modules | head -1)
+          echo "target kernel: $KVER"
+          bash scripts/build.sh --kernel "$KVER"
+      - uses: actions/upload-artifact@v4
+        with: { name: "ko-${{ matrix.image }}", path: work/out/amdgpu_p2p.ko.zst, if-no-files-found: warn }
