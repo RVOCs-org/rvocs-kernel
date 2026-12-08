@@ -6,7 +6,13 @@
 set -euo pipefail
 SELF=$(cd "$(dirname "$0")" && pwd); ROOT=$(dirname "$SELF"); KVER=$(uname -r)
 BACKUP_DIR=${BACKUP_DIR:-/root}
-DST=${DST:-/lib/modules/$KVER/kernel/drivers/gpu/drm/amd/amdgpu/amdgpu.ko.zst}
+MODDIR=${MODDIR:-/lib/modules/$KVER/kernel/drivers/gpu/drm/amd/amdgpu}
+if [ -z "${DST:-}" ]; then
+  if   [ -f "$MODDIR/amdgpu.ko.zst" ]; then DST="$MODDIR/amdgpu.ko.zst"
+  elif [ -f "$MODDIR/amdgpu.ko" ];     then DST="$MODDIR/amdgpu.ko"
+  else echo "ERROR: no amdgpu.ko[.zst] under $MODDIR" >&2; exit 1; fi
+fi
+case "$DST" in *.ko.zst) SUF=.ko.zst;; *.ko) SUF=.ko;; *) echo "ERROR: odd module name $DST" >&2; exit 1;; esac
 md5of(){ md5sum "$1" | cut -d' ' -f1; }
 
 # Keep the true stock module next to a checksum sidecar.
@@ -14,7 +20,7 @@ md5of(){ md5sum "$1" | cut -d' ' -f1; }
 # ROTATED (never silently reused): the canonical path always mirrors the module that
 # is being replaced right now, so restore.sh cannot bring back a foreign kernel build.
 ensure_stock_backup(){
-  local dst=$1 base="$BACKUP_DIR/amdgpu_stock_$KVER.ko.zst" cur old rot
+  local dst=$1 base="$BACKUP_DIR/amdgpu_stock_$KVER$SUF" cur old rot
   [ -f "$dst" ] || { echo "ERROR: $dst not found (unexpected module layout)" >&2; return 1; }
   cur=$(md5of "$dst")
   if [ -f "$base" ]; then
@@ -59,7 +65,14 @@ fi
 VM=$(modinfo -F vermagic "$KO" | awk '{print $1}')
 [ "$VM" = "$KVER" ] || { echo "vermagic $VM != $KVER; rebuild first (scripts/build.sh)" >&2; exit 1; }
 ensure_stock_backup "$DST"
-install -m 644 -o root -g root "$KO" "$DST"
+TMPK=$(mktemp /tmp/amdgpu_inst.XXXXXX)
+case "$KO" in *.zst) zstd -dc "$KO" > "$TMPK";; *) cp -f "$KO" "$TMPK";; esac
+if [ "$SUF" = .ko.zst ]; then
+  zstd -q -19 -f -o "$DST" "$TMPK"; chmod 644 "$DST"; chown root:root "$DST"
+else
+  install -m 644 -o root -g root "$TMPK" "$DST"
+fi
+rm -f "$TMPK"
 depmod -a "$KVER"
 if command -v update-initramfs >/dev/null; then update-initramfs -u -k "$KVER"; elif command -v dracut >/dev/null; then dracut -f; else echo "WARN: regenerate initramfs manually"; fi
 echo "installed $DST"; echo "REBOOT required. NEVER modprobe -r amdgpu on this platform."
