@@ -3,10 +3,10 @@
 set -euo pipefail
 SELF=$(cd "$(dirname "$0")" && pwd); ROOT=$(dirname "$SELF")
 KVER=${KVER:-$(uname -r)}; WORK=${WORK:-$ROOT/work}; OUT=$WORK/out
-WITH_DEBUG=0; USE_COCCI=1; REBASE=""
+WITH_DEBUG=0; USE_COCCI=1; REBASE=""; SRCVER_OVERRIDE=""
 while [ $# -gt 0 ]; do case "$1" in
   --with-debug) WITH_DEBUG=1;; --no-cocci) USE_COCCI=0;;
-  --kernel) KVER=$2; shift;; --rebase) REBASE=$2; shift;;
+  --kernel) KVER=$2; shift;; --rebase) REBASE=$2; shift;; --srcver) SRCVER_OVERRIDE=$2; shift;;
   *) echo "unknown arg: $1" >&2; exit 2;; esac; shift; done
 die(){ echo "ERROR: $*" >&2; exit 1; }
 KDIR=${KDIR:-/lib/modules/$KVER/build}
@@ -21,6 +21,7 @@ case " $ID $ID_LIKE " in
 *debian*|*ubuntu*)
   BASE=${KVER%%-*}; ABI=$(echo "$KVER" | awk -F- '{print $2}')
   SRCVER=$(apt-cache madison linux-source-$BASE 2>/dev/null | awk '{print $3}' | grep -E "^${BASE}-${ABI}\." | head -1 || true)
+  [ -n "${SRCVER_OVERRIDE:-}" ] && SRCVER=$SRCVER_OVERRIDE
   [ -n "${SRCVER:-}" ] || SRCVER=$(apt-cache policy linux-source-$BASE 2>/dev/null | awk '/Candidate:/{print $2}')
   [ -n "${SRCVER:-}" ] && [ "$SRCVER" != "(none)" ] || die "linux-source-$BASE not in apt cache (sudo apt update?)"
   DEB=$(ls "$WORK"/linux-source-"${BASE}"_"$SRCVER"_*.deb 2>/dev/null | head -1 || true)
