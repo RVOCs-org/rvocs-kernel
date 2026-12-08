@@ -162,7 +162,7 @@ sudo systemctl reboot            # 必须重启
 | `md5sum /lib/modules/$(uname -r)/.../amdgpu.ko[.zst]` | 等于第 4 步产物的 md5（同一路径内比对；压缩与否随机器，见 §4.1） |
 | `/sys/class/kfd/kfd/topology/nodes/*/properties` 的 `p2p_links_count` | 同 Switch 的 GPU 节点 ≥1（本平台 5 卡期望 3） |
 | `dmesg` | 出现 `kfd: indirect link creation failed (-12)` 且建链继续 |
-| 容器内 \`torch.cuda.can_device_access_peer\` + 跨卡拷贝带宽（推荐，见 §5.1） | 矩阵全 \`Y\`；带宽远高于宿主中转基线 |
+| 容器内 `torch.cuda.can_device_access_peer` + 跨卡拷贝带宽（推荐，见 §5.1） | 矩阵全 `Y`；带宽远高于宿主中转基线 |
 
 **单卡机器到此为止**：无 peer 时 `p2p_links_count` 恒为 0，与补丁无关。
 
