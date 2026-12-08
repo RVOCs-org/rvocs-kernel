@@ -18,7 +18,7 @@
 ```bash
 cd /home/ubuntu/RVOCs-CICD
 git clone git@github.com:RVOCs-org/rvocs-kernel.git Kernel-P2P
-cd Kernel-P2P && git log -1 --oneline      # 期望 main @ d41e4a9 或更新
+cd Kernel-P2P && git rev-parse HEAD && git ls-remote origin main   # 二者应一致（当前 a0c10ad 或更新）
 ./kb list
 ```
 

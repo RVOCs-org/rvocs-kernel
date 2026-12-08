@@ -101,7 +101,7 @@ scripts/            build / install / verify / restore
 dkms/               dkms.conf.in（AUTOINSTALL，装到 updates/dkms）
 tests/              HIP 带宽与 CanAccessPeer 测试源码
 docs/               支持矩阵、上游化说明
-.github/workflows/  纯编译 CI 矩阵（无 GPU）
+.github/workflows/  纯编译 CI 矩阵（仓库根目录，无 GPU）
 ```
 
 ## 许可证

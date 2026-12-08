@@ -13,7 +13,7 @@ RVOCs 的**宿主内核使能层**：把「不同 CPU 架构的内核补丁」�
 kb                     唯一入口（list / plan / module / kernel）
 lib/                   实现（common.sh、module.sh）
 series/<line>/<id>/    一个补丁系列一个目录：patches/ + 工具链 + meta.yaml
-docs/                  POLICY / BUILD-CLASSES / ROADMAP
+docs/                  BUILD-CLASSES / ROADMAP / VERIFY
 evidence/<id>/         编译与真机验证记录（不放 .ko）
 ```
 
@@ -39,7 +39,7 @@ in-tree 模块为未压缩 `amdgpu.ko` 的机器无需额外参数：`install` /
 
 | delivery | 触发 | 产物 | 生效 | CI 允许 install |
 |---|---|---|---|---|
-| `module` | 补丁只触及某模块的编译对象（如 `amdgpu.ko`） | `amdgpu.ko.zst` / DKMS 源包 | 覆盖 `/lib/modules/<kver>/` + initramfs | **否** |
+| `module` | 补丁只触及某模块的编译对象（如 `amdgpu.ko`） | `amdgpu.ko[.zst]` / DKMS 源包 | 覆盖 `/lib/modules/<kver>/` + initramfs | **否** |
 | `kernel` | 触及 core / mm / pci / arch | `linux-image-*.deb`、`kernel-*.rpm` | 安装内核 + bootloader | **否** |
 
 判定规则见 `docs/BUILD-CLASSES.md`；`meta.yaml` 的 `delivery: auto` 由该规则解析。
