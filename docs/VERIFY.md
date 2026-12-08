@@ -110,9 +110,6 @@ vermagic: 7.0.0-43-generic SMP preempt mod_unload modversions riscv
 | 判据 | 含义 |
 | --- | --- |
 | vermagic 完全匹配 | 模块能加载（否则 `Invalid module format`） |
-| `ERROR: .../amdgpu.ko.zst not found (unexpected module layout)` | in-tree 是未压缩 `amdgpu.ko`；升级脚本，或显式 `DST=.../amdgpu.ko` |
-| 自检报 `vermagic 7.0.0-48-generic != 7.0.0-31-generic` | 该 ABI 已 EOL，`apt-cache madison` 只剩新版本；用 `--srcver` 指定源码包版本 |
-| EOL ABI 上 `apt-get download` 报版本不存在 | 版本已移出索引：从 pool 直下 deb 放进 `work/`，再配 `--srcver` |
 | 补丁字符串存在且仅 1 处 | `if (ret < 0) goto out;` 真的被改成告警 + 继续 |
 | 体积 ~8.8 MB（.zst） | 没有误编成别的 GPU/架构目标 |
 
@@ -193,6 +190,9 @@ sudo systemctl reboot
 | 安装后 in-tree 模块"消失" | DKMS 会归档原模块并改由 `updates/dkms/` 提供；`restore` 会还原 |
 | 忘记重建 initramfs | 早期 KMS 仍用旧模块；`kb module install` 已自动执行 `update-initramfs -u -k <kver>` |
 | 重启后仍报 `Invalid module format` | vermagic 不匹配：内核已升级（ABI 变了），必须按新内核重编 |
+| `ERROR: .../amdgpu.ko.zst not found (unexpected module layout)` | in-tree 是未压缩 `amdgpu.ko`；升级脚本，或显式 `DST=.../amdgpu.ko` |
+| 自检报 `vermagic 7.0.0-48-generic != 7.0.0-31-generic` | 该 ABI 已 EOL，`apt-cache madison` 只剩新版本；用 `--srcver` 指定源码包版本 |
+| EOL ABI 上 `apt-get download` 报版本不存在 | 版本已移出索引：从 pool 直下 deb 放进 `work/`，再配 `--srcver` |
 
 ## 8. 证据模板
 
