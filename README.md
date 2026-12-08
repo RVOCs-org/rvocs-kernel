@@ -46,6 +46,14 @@ in-tree 模块为未压缩 `amdgpu.ko` 的机器无需额外参数：`install` /
 
 ## 状态
 
+- `module` 流水线：**可用**。同一 work 目录内复现逐字节一致（md5 `246a3a81…`）；换目录
+  产物 md5 差 2 字节（构建路径嵌入），跨目录验收用 vermagic + marker + 体积（见 `docs/VERIFY.md` §4）。
+- `kernel` 流水线：**未实现**，等第一个真实核级补丁（`docs/ROADMAP.md`）。
+- 运行时 P2P（L3）：**7.0.0-31-generic 已通过** —— 4 × R9700 全互连，`p2p_links_count=3`，
+  证据 `evidence/amdkfd-indirect-link/20261208-7.0.0-31-generic.md`；`7.0.0-43-generic` 验证机
+  仍只有 1 张卡，该项 pending。
+- 预编译产物不跨机分发：vermagic 随 ABI 变化必然失效，须按目标内核重建（`docs/VERIFY.md` §3.1）。
+
 - `module` 流水线：**可用**（由 `series/7.0/amdkfd-indirect-link` 的已验证工具链提供，
   2026-12-07 复现产物 md5 `246a3a81f0bdd57fd29b91e44785d45c`，与迁移前逐字节一致）。
 - `kernel` 流水线：**未实现**，等第一个真实核级补丁（`docs/ROADMAP.md`）。

@@ -159,12 +159,16 @@ sudo systemctl reboot            # 必须重启
 
 | 判据 | 期望 |
 | --- | --- |
-| `md5sum /lib/modules/$(uname -r)/.../amdgpu.ko.zst` | 等于第 4 步产物 md5（同一路径内比对） |
+| `md5sum /lib/modules/$(uname -r)/.../amdgpu.ko[.zst]` | 等于第 4 步产物的 md5（同一路径内比对；压缩与否随机器，见 §4.1） |
 | `/sys/class/kfd/kfd/topology/nodes/*/properties` 的 `p2p_links_count` | 同 Switch 的 GPU 节点 ≥1（本平台 5 卡期望 3） |
 | `dmesg` | 出现 `kfd: indirect link creation failed (-12)` 且建链继续 |
-| HIP `tests/p2p_bw_multi.hip` | peer 带宽显著高于宿主内存往返基线 |
+| HIP `tests/p2p_bw_multi.hip` | peer 带宽显著高于宿主内存往返基线（需 ROCm 容器；本次 4 卡机未执行：目标机无 hipcc/rocminfo） |
 
-**单卡机器到此为止**：`p2p_links_count` 在无 peer 时恒为 0，与补丁无关。本次验证机仅
+**单卡机器到此为止**：无 peer 时 `p2p_links_count` 恒为 0，与补丁无关。
+
+已通过的 L3 记录：`7.0.0-31-generic` / 4 × R9700（2026-12-08）—— `p2p_links_count=3` × 4 个 GPU 节点、
+`dmesg` 4 次 `continue with direct p2p` + 4 次 `added device 1002:7551`、`amdgpu` error 0，
+详见 `evidence/amdkfd-indirect-link/20261208-7.0.0-31-generic.md`。`7.0.0-43-generic` 验证机仍为单卡，pending。
 1 × R9700，故 L3 未执行，仓库内证据标记为 `runtime: pending`。
 
 ## 6. 回滚

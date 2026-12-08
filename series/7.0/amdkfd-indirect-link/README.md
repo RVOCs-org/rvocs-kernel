@@ -27,6 +27,8 @@
 实测（Ubuntu 26.04 / riscv64 / `7.0.0-43-generic`，5×R9700 + PEX890xx）：
 同 Switch 12 个方向全部 `CanAccessPeer=YES`，peer 拷贝 **52.69–52.70 GB/s**；
 跨 PCI 域仍为 NO（硬件拓扑限制，补丁不改变）。
+另：`7.0.0-31-generic` / 4 × R9700（`10.192.128.128`，2026-12-08）—— 4 卡全互连 `p2p_links_count=3`，
+`dmesg` 每卡一次 `continue with direct p2p`，`amdgpu` error 0。
 
 ## 快速开始
 
@@ -37,8 +39,9 @@ cd rvocs-kernel/series/7.0/amdkfd-indirect-link
 # 1) 为当前运行内核重建补丁模块（自动按发行版取内核源码）
 bash scripts/build.sh                 # 产物: work/out/amdgpu_p2p.ko.zst
 bash scripts/build.sh --with-debug    # 加 P2PCHK 诊断
+bash scripts/build.sh --srcver 7.0.0-31.31   # EOL ABI：apt 索引里已无当前 ABI 时必须指定源码包
 
-# 2) 安装（DKMS 优先，回退 in-tree 覆盖 + 备份）
+#    默认覆盖 in-tree 模块（自动备份到 /root，布局自适应 .ko / .ko.zst）；DKMS 形态加 --dkms
 sudo bash scripts/install.sh work/out/amdgpu_p2p.ko.zst
 #    DKMS 形态：sudo bash scripts/install.sh --dkms
 
@@ -103,4 +106,5 @@ docs/               支持矩阵、上游化说明
 
 ## 许可证
 
-GPL-2.0（补丁是内核代码的派生；脚本同样按 GPL-2.0 发布以消除许可边界歧义）。
+MIT（见根 `LICENSE`）。唯一例外见 `NOTICE`：`patches/**.patch` 是 Linux 内核源码的 diff，
+作为内核的衍生作品仍受 GPL-2.0 约束；脚本、文档与其余内容均为 MIT。
