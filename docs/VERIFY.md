@@ -62,6 +62,34 @@ amdkfd-indirect-link         module    pending     1        series/7.0/amdkfd-in
 `== cocci unavailable/ineffective, falling back to quilt patch` 是**预期**：验证机未装
 coccinelle，语义补丁路径退化为静态 patch。要在 CI 里走 cocci 需 `apt install coccinelle`。
 
+### 3.1 EOL ABI：源码包已从 apt 索引下架时
+
+`build.sh` 用 `apt-cache madison linux-source-$BASE` 按 ABI 过滤（`^<base>-<ABI>\.`），
+命中不到时回退 `Candidate`。内核 ABI 一旦 EOL（索引里只剩 48/44/43），回退会拿到
+**错误 ABI 的源码**，产出的模块会在 L1 自检被直接拒绝：
+
+```
+vermagic 7.0.0-48-generic != 7.0.0-31-generic; rebuild first
+```
+
+此时用 `--srcver` 显式钉住源码包版本（2026-12 起支持）：
+
+```bash
+KVER=$(uname -r)                  # 例：7.0.0-31-generic
+SV=7.0.0-31.31                    # <base>-<ABI>.<revision>
+# 1) 该版本已不在索引里，apt-get download 会失败 -> 从 pool 直下
+cd work && curl -fsSL -O \
+  "http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/pool/main/l/linux/linux-source-${SV%%-*}_${SV}_all.deb"
+cd ..
+# 2) build.sh 会复用 work/ 下这个 deb，不再走 apt
+./kb module build --series amdkfd-indirect-link --srcver "$SV"
+```
+
+实测（10.192.128.128 / 7.0.0-31-generic）：源码 deb 184 MB，`Hunk #1 succeeded at 1579
+(offset 3 lines)`，产物 `8,821,807 B` md5 `9b16549257ce4208d2affbc6fab57a48`，
+vermagic `7.0.0-31-generic`、marker 1 次。
+
+
 ## 4. 模块身份核查（L2：这是"编译成功"与"补丁真的进去了"的分界）
 
 ```bash
@@ -82,6 +110,9 @@ vermagic: 7.0.0-43-generic SMP preempt mod_unload modversions riscv
 | 判据 | 含义 |
 | --- | --- |
 | vermagic 完全匹配 | 模块能加载（否则 `Invalid module format`） |
+| `ERROR: .../amdgpu.ko.zst not found (unexpected module layout)` | in-tree 是未压缩 `amdgpu.ko`；升级脚本，或显式 `DST=.../amdgpu.ko` |
+| 自检报 `vermagic 7.0.0-48-generic != 7.0.0-31-generic` | 该 ABI 已 EOL，`apt-cache madison` 只剩新版本；用 `--srcver` 指定源码包版本 |
+| EOL ABI 上 `apt-get download` 报版本不存在 | 版本已移出索引：从 pool 直下 deb 放进 `work/`，再配 `--srcver` |
 | 补丁字符串存在且仅 1 处 | `if (ret < 0) goto out;` 真的被改成告警 + 继续 |
 | 体积 ~8.8 MB（.zst） | 没有误编成别的 GPU/架构目标 |
 
@@ -89,6 +120,26 @@ vermagic: 7.0.0-43-generic SMP preempt mod_unload modversions riscv
 > `rvocs-kfd-p2p/work` 下产物 md5 为 `246a3a81…`（8,791,853 B），在
 > `Kernel-P2P/work` 下为 `05c96ccf…`（8,791,855 B）——差 2 字节，来自嵌入的构建路径。
 > md5 只能用于**同一目录内**的"改前/改后"对比。
+
+### 4.1 不压缩 in-tree 布局（`amdgpu.ko` 而非 `.ko.zst`）
+
+部分机器的 in-tree 模块是**未压缩**的 `amdgpu.ko`，且可能来自未 strip 的旧构建
+（实测 1,128,185,080 B）。`kb module install|restore` 自 2026-12 起自动探测布局：
+
+```bash
+D=/lib/modules/$(uname -r)/kernel/drivers/gpu/drm/amd/amdgpu
+ls -l $D/amdgpu.ko $D/amdgpu.ko.zst 2>/dev/null    # 二者只会有其一
+sudo ./kb module install --series amdkfd-indirect-link work/out/amdgpu_p2p.ko.zst
+#  in-tree = .ko      -> 解压产物后按 .ko 落地；备份 /root/amdgpu_stock_<kver>.ko
+#  in-tree = .ko.zst  -> 直接落地；备份 /root/amdgpu_stock_<kver>.ko.zst
+echo "备份: $(sudo ls -l /root/amdgpu_stock_* | awk '{print $5, $9}')"
+```
+
+备份保留原文件的压缩/未压缩属性，`restore.sh` 按同一规则还原，避免把 `.ko.zst`
+写进只认 `.ko` 的 `depmod` 索引。未 strip 的旧模块备份同样占 1.13 GB —— 新模块稳定后
+可手工删除，但那样就失去 `restore` 回滚能力，只能靠
+`apt-get install --reinstall linux-modules-<kver>` 兜底。
+
 
 ## 5. 运行时验证（L3：需要 ≥2 张同 Switch 的 GPU）
 

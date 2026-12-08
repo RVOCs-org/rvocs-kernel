@@ -28,6 +28,13 @@ sudo reboot                                      # 本平台严禁 modprobe -r a
 ./kb module verify --series amdkfd-indirect-link # 需 >=2 张同 Switch 的 R9700
 ```
 
+EOL ABI（`apt-cache madison linux-source-7.0.0` 里已无当前 ABI，如 7.0.0-31）需显式指定
+源码包版本：`./kb module build --series amdkfd-indirect-link --srcver 7.0.0-31.31`
+（见 `docs/VERIFY.md` §3.1）。
+
+in-tree 模块为未压缩 `amdgpu.ko` 的机器无需额外参数：`install` / `restore` 自动匹配布局，
+备份名为 `/root/amdgpu_stock_<kver>.ko`（见 `docs/VERIFY.md` §4.1）。
+
 ## 两条流水线（决定补丁该重编模块还是整内核）
 
 | delivery | 触发 | 产物 | 生效 | CI 允许 install |
