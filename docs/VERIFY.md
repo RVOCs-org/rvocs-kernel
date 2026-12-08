@@ -162,7 +162,7 @@ sudo systemctl reboot            # 必须重启
 | `md5sum /lib/modules/$(uname -r)/.../amdgpu.ko[.zst]` | 等于第 4 步产物的 md5（同一路径内比对；压缩与否随机器，见 §4.1） |
 | `/sys/class/kfd/kfd/topology/nodes/*/properties` 的 `p2p_links_count` | 同 Switch 的 GPU 节点 ≥1（本平台 5 卡期望 3） |
 | `dmesg` | 出现 `kfd: indirect link creation failed (-12)` 且建链继续 |
-| HIP `tests/p2p_bw_multi.hip` | peer 带宽显著高于宿主内存往返基线（需 ROCm 容器；本次 4 卡机未执行：目标机无 hipcc/rocminfo） |
+| 容器内 \`torch.cuda.can_device_access_peer\` + 跨卡拷贝带宽（推荐，见 §5.1） | 矩阵全 \`Y\`；带宽远高于宿主中转基线 |
 
 **单卡机器到此为止**：无 peer 时 `p2p_links_count` 恒为 0，与补丁无关。
 
@@ -170,6 +170,30 @@ sudo systemctl reboot            # 必须重启
 `dmesg` 4 次 `continue with direct p2p` + 4 次 `added device 1002:7551`、`amdgpu` error 0，
 详见 `evidence/amdkfd-indirect-link/20261208-7.0.0-31-generic.md`。`7.0.0-43-generic` 验证机仍为单卡，pending。
 1 × R9700，故 L3 未执行，仓库内证据标记为 `runtime: pending`。
+
+### 5.1 容器内验收（推荐做法）
+
+镜像缺宿主 C++ 头（`cmath`/`cstdlib`，且无 `g++`），`tests/p2p_bw_multi.hip` 在容器里
+**编不出来**；直接用镜像自带的 torch/HIP 栈验收更贴近实际负载：
+
+```bash
+IMG=swr.cn-east-3.myhuaweicloud.com/cloud-mdgx/rvocs-vllm-therock10.0-r9700-riscv64:ci-12-07-00-00
+docker run --rm --entrypoint python3 \
+  --device=/dev/kfd --device=/dev/dri --ipc=host --security-opt seccomp=unconfined \
+  -v $PWD/tests:/w -w /w "$IMG" -c '
+import torch
+n = torch.cuda.device_count(); print("devices", n)
+print([[torch.cuda.can_device_access_peer(i,j) for j in range(n)] for i in range(n)])
+'
+```
+
+注意两点：镜像 entrypoint 是 `vllm`，必须 `--entrypoint` 覆盖；计时必须同时
+`torch.cuda.synchronize(i)` 与 `synchronize(j)`，只同步当前设备会得出 1000+ GB/s 的假值。
+
+实测（10.192.128.128 / 4 × R9700 / 7.0.0-31-generic，镜像 digest `sha256:d113b475…`）：
+16/16 全 `Y`，12 个方向 46.7–50.7 GB/s，宿主中转基线 1.1 GB/s（P2P ≈ 45×）。
+完整数据见 `evidence/amdkfd-indirect-link/20261208-container-p2p.md`。
+
 
 ## 6. 回滚
 
