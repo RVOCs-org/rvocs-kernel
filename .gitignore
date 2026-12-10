@@ -3,6 +3,7 @@ artifacts/
 dist/
 apt/
 .publish/
+evidence/
 *.deb
 *.ko
 *.ko.zst

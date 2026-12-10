@@ -21,4 +21,3 @@ verify:
   compile: [vermagic-match, marker-present]
   runtime: [kfd-p2p-links, hip-peer-bw]     # hardware stage, never in CI
 toolchain: scripts/          # imported kit; step 3 hoists to lib/module
-evidence: evidence/amdkfd-indirect-link/

@@ -18,7 +18,6 @@ pack/deb/              .deb 打包层（per-ABI 模块包 + install-once follow 
 pack/rpm/              rpm 打包层（预留，见其 README）
 scripts/mkrepo.sh      签名 APT 仓库生成
 docs/                  ABI-MATRIX / BUILD-CLASSES / OS-PORTING / RELEASE / ROADMAP / VERIFY
-evidence/<id>/         编译与真机验证记录（不放 .ko）
 dist/  apt/            发布产物（git 忽略）：.deb 集合 / APT 仓库
 ```
 
@@ -95,12 +94,12 @@ sudo apt update && sudo apt install rvocs-kfd-p2p-follow
 - 多 ABI 构建（`--abi all`）：**可用**，每 ABI 独立 `work/<kver>/`，产物带 `build-info.txt`。
 - 分发（`.deb` + APT 仓库 + 自动跟随）：**可用**。5 个 ABI 出包、签名仓库、install-once
   hook（分离进程 + 锁超时，避免 `lock-frontend` 死锁）、purge 回归原生驱动均已实测，
-  见 `evidence/amdkfd-indirect-link/20261210-deb-repo-follow.md`。
+  见 `docs/RELEASE.md`（验证过程不入库）。
 - `kernel` 流水线：**未实现**，等第一个真实核级补丁（`docs/ROADMAP.md`）。
 - 运行时 P2P（L3）：**7.0.0-31-generic 已通过** —— 4 × R9700 全互连，`p2p_links_count=3`，
-  证据 `evidence/amdkfd-indirect-link/20261208-7.0.0-31-generic.md`；`7.0.0-43-generic` 验证机
+  `7.0.0-43-generic` 验证机
   容器栈（torch 2.13 / HIP 7.15）验收同样通过：12 个方向 46.7–50.7 GB/s，
-  见 `evidence/amdkfd-indirect-link/20261208-container-p2p.md`。
+  （验证记录不入库）
 - 预编译产物不跨 ABI 复用：vermagic 随 ABI 变化必然失效，每 ABI 单独构建/出包（`docs/VERIFY.md` §3.1）。
 
 ## 许可

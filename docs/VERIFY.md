@@ -168,8 +168,8 @@ sudo systemctl reboot            # 必须重启
 
 已通过的 L3 记录：`7.0.0-31-generic` / 4 × R9700（2026-12-08）—— `p2p_links_count=3` × 4 个 GPU 节点、
 `dmesg` 4 次 `continue with direct p2p` + 4 次 `added device 1002:7551`、`amdgpu` error 0，
-详见 `evidence/amdkfd-indirect-link/20261208-7.0.0-31-generic.md`。`7.0.0-43-generic` 验证机仍为单卡，pending。
-1 × R9700，故 L3 未执行，仓库内证据标记为 `runtime: pending`。
+`7.0.0-43-generic` 验证机仍为单卡，pending。
+1 × R9700，故 L3 未执行，运行时验收标记为 `runtime: pending`。
 
 ### 5.1 容器内验收（推荐做法）
 
@@ -192,7 +192,7 @@ print([[torch.cuda.can_device_access_peer(i,j) for j in range(n)] for i in range
 
 实测（10.192.128.128 / 4 × R9700 / 7.0.0-31-generic，镜像 digest `sha256:d113b475…`）：
 16/16 全 `Y`，12 个方向 46.7–50.7 GB/s，宿主中转基线 1.1 GB/s（P2P ≈ 45×）。
-完整数据见 `evidence/amdkfd-indirect-link/20261208-container-p2p.md`。
+完整数据不入库（存于验证机 `~/bft-notes/`）。
 
 
 ## 6. 回滚
@@ -222,9 +222,9 @@ sudo systemctl reboot
 | 自检报 `vermagic 7.0.0-48-generic != 7.0.0-31-generic` | 该 ABI 已 EOL，`apt-cache madison` 只剩新版本；用 `--srcver` 指定源码包版本 |
 | EOL ABI 上 `apt-get download` 报版本不存在 | 版本已移出索引：从 pool 直下 deb 放进 `work/`，再配 `--srcver` |
 
-## 8. 证据模板
+## 8. 验证记录（不入库）
 
-每次验收在 `evidence/<series-id>/<YYYYMMDD>-<kver>.md` 落一份，字段固定：
+验证过程与数据**不进仓库**，存到仓库外（如 `~/bft-notes/`），字段固定：
 
 ```markdown
 - 目标：<series> @ <repo sha>
