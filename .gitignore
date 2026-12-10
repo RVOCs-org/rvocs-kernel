@@ -1,8 +1,14 @@
 work/
 artifacts/
+dist/
+apt/
+.publish/
+*.deb
 *.ko
 *.ko.zst
 *.o
 *.cmd
 logs/
+__pycache__/
+*.pyc
 .DS_Store

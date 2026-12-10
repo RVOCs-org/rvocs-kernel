@@ -1,0 +1,53 @@
+name: publish-repo
+
+# Manual only — this repo deliberately has no push-triggered CI: modules are
+# ABI-bound and only a riscv64 host with its kernel headers can build them.
+# This workflow runs on a self-hosted runner on such a host and does
+# "artifacts → publish": pack → sign repo → gh-pages → Release snapshot.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "deb version to publish (e.g. 0.1.0-2)"
+        required: true
+      tag:
+        description: "release tag (default: v<version>)"
+        required: false
+      build:
+        description: "rebuild amdgpu.ko for every ABI first (needs kernel headers on the runner)"
+        type: boolean
+        default: true
+
+jobs:
+  publish:
+    runs-on: [self-hosted, rvocs-riscv64]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: environment
+        run: |
+          uname -r
+          ./kb abis
+          command -v apt-ftparchive gpg dpkg-deb zstd
+          gpg --list-secret-keys --with-colons | grep -c '^sec:' 
+
+      - name: build (all ABIs)
+        if: ${{ inputs.build }}
+        run: ./kb module build --series amdkfd-indirect-link --abi all
+
+      - name: pack + repo + publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_PAGES_BRANCH: gh-pages
+        run: |
+          ARGS=(--version "${{ inputs.version }}")
+          if [ -n "${{ inputs.tag }}" ]; then ARGS+=(--tag "${{ inputs.tag }}"); fi
+          ./scripts/publish.sh "${ARGS[@]}"
+
+      - name: summary
+        run: |
+          echo "### published ${{ inputs.version }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "apt source: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}" >> $GITHUB_STEP_SUMMARY
+          ls -l dist/ | head -20 >> $GITHUB_STEP_SUMMARY

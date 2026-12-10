@@ -9,8 +9,12 @@ usage(){ cat <<'U'
 usage: kb <command>
 
   list                                     declared series (id, delivery, upstream, patches)
+  abis                                     supported kernel ABIs (config/abis.yaml) + build state
   plan     --series <id> [--kver K]        resolve patches/source/artifact for one target
   module   <build|install|verify|restore> --series <id> [tool args]
+             build [--abi all|current|31,34,..]   build one or every supported ABI
+  pack     [--version V] [--abi ..] [--out DIR]  build the .deb delivery set into dist/
+  repo     make [--unsigned]               regenerate the signed APT repo under apt/
   kernel   <fetch|apply|build|package>     NOT IMPLEMENTED (see docs/ROADMAP.md)
   help
 
@@ -25,6 +29,16 @@ cmd_list(){
     printf '%-28s %-9s %-11s %-8s %s\n' "$(meta "$d" id)" "$(meta "$d" delivery)" \
       "$(meta_nested "$d" status)" "$(patch_count "$d")" "${d#"$ROOT"/}"
   done
+}
+cmd_abis(){
+  printf '%-5s %-24s %-14s %-4s %s\n' ABI KVER SRCVER ARCH BUILT
+  local a s k
+  while read -r a s; do
+    [ -n "$a" ] || continue
+    k=$(abi_kver "$a")
+    printf '%-5s %-24s %-14s %-4s %s\n' "$a" "$k" "${s:-auto}" "$(cfg arch)" \
+      "$( [ -f "$KB_WORK/$k/out/amdgpu_p2p.ko.zst" ] && echo yes || echo - )"
+  done < <(abi_pairs)
 }
 cmd_plan(){
   local d="" kver=$KVER
@@ -41,14 +55,15 @@ cmd_plan(){
   echo "patches   :   (quilt order from patches/series)"
   grep -vE '^[[:space:]]*(#|$)' "$d/patches/series" 2>/dev/null | sed 's/^/  - /'
   echo "kernel    : $kver"
-  echo "work      : $KB_WORK   (overridable: KB_WORK=...)"
-  local sd; sd=$(ls -d "$KB_WORK"/src/ksrc-* 2>/dev/null | head -1)
-  echo "source    : ${sd:-$KB_WORK/src/ksrc-<ver> (not fetched)}  [kb module build fetches]"
-  echo "artifact  : $KB_WORK/out/amdgpu_p2p.ko.zst"
-  echo "backup    : /root/amdgpu_stock_$kver.ko.zst (+ .md5 sidecar)"
-  echo "next      : kb module build   --series $(meta "$d" id)"
-  echo "            kb module install --series $(meta "$d" id) $KB_WORK/out/amdgpu_p2p.ko.zst"
-  echo "            sudo reboot && kb module verify --series $(meta "$d" id)"
+  echo "abis      : $(abis_all | tr '\n' ' ')"
+  echo "work      : $KB_WORK/<kver>   (overridable: KB_WORK=...)"
+  local sd; sd=$(ls -d "$KB_WORK/$kver"/src/ksrc-* 2>/dev/null | head -1)
+  echo "source    : ${sd:-$KB_WORK/$kver/src/ksrc-<ver> (not fetched)}  [kb module build fetches]"
+  echo "artifact  : $KB_WORK/$kver/out/amdgpu_p2p.ko.zst"
+  echo "delivery  : dist/rvocs-kfd-p2p-modules-$kver_*.deb -> /lib/modules/$kver/updates/... (kb pack)"
+  echo "next      : kb module build   --series $(meta "$d" id) --abi all"
+  echo "            kb pack           --version 0.1.0-1"
+  echo "            kb repo make"
 }
 cmd_module(){
   local action=${1:-}; shift || true
@@ -61,10 +76,33 @@ cmd_module(){
   [ -n "$d" ] || die "module: --series required"
   kb_module "$action" "$d" ${rest[@]+"${rest[@]}"}
 }
+cmd_pack(){
+  local args=()
+  while [ $# -gt 0 ]; do case "$1" in
+    --version) args+=(DEBVER="$2"); shift 2 ;;
+    --abi)     args+=(ABIS="$2"); shift 2 ;;
+    --series)  args+=(SERIES="$2"); shift 2 ;;
+    --out)     args+=(OUTDIR="$2"); shift 2 ;;
+    *) die "pack: unknown arg '$1'" ;;
+  esac; done
+  os_load
+  [ "$(os_pkg_format)" = deb ] || die "pack: only deb packaging implemented yet (see pack/rpm/)"
+  env ${args[@]+"${args[@]}"} bash "$ROOT/pack/deb/build-debs.sh"
+}
+cmd_repo(){
+  local action=${1:-}; shift || true
+  case "$action" in
+    make) os_load; bash "$ROOT/scripts/mkrepo.sh" "$@" ;;
+    *) die "repo: action required (make [--unsigned])" ;;
+  esac
+}
 case "${1:-help}" in
   list)   cmd_list ;;
+  abis)   shift; cmd_abis "$@" ;;
   plan)   shift; cmd_plan "$@" ;;
   module) shift; cmd_module "$@" ;;
+  pack)   shift; cmd_pack "$@" ;;
+  repo)   shift; cmd_repo "$@" ;;
   kernel) die "kernel pipeline not implemented yet: it ships with the first core-kernel patch (docs/ROADMAP.md)" ;;
   ''|help|-h|--help) usage ;;
   *) usage; exit 2 ;;

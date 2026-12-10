@@ -1,0 +1,25 @@
+# ABI registry — every kernel ABI this repo publishes module packages for.
+#
+# Parsed with plain sed/awk (no yq): keep `key: value` at column 0, list items as
+# `  - abi: N` followed by indented sub-keys.
+#
+#   kver  = <kver_base>-<abi>-<flavor>          e.g. 7.0.0-31-generic
+#   srcver= linux-source-<kver_base> deb version ("" -> resolve from apt madison)
+#
+# Adding an ABI = one list entry here. Nothing else in lib/ or kb/ changes.
+os: ubuntu
+distro_series: resolute
+arch: riscv64
+kver_base: 7.0.0
+flavor: generic
+abis:
+  - abi: 31
+    srcver: "7.0.0-31.31"
+  - abi: 34
+    srcver: "7.0.0-34.34"
+  - abi: 38
+    srcver: "7.0.0-38.38"
+  - abi: 42
+    srcver: "7.0.0-42.42"
+  - abi: 43
+    srcver: "7.0.0-43.43"

@@ -4,9 +4,11 @@
 #   sudo bash install.sh --dkms                # DKMS build/install into updates/dkms
 #   bash install.sh --backup-only              # only refresh the stock backup (testable)
 set -euo pipefail
-SELF=$(cd "$(dirname "$0")" && pwd); ROOT=$(dirname "$SELF"); KVER=$(uname -r)
+SELF=$(cd "$(dirname "$0")" && pwd); ROOT=$(dirname "$SELF")
+KB_ROOT=$(cd "$ROOT/../../.." && pwd); KVER=$(uname -r)
 BACKUP_DIR=${BACKUP_DIR:-/root}
-MODDIR=${MODDIR:-/lib/modules/$KVER/kernel/drivers/gpu/drm/amd/amdgpu}
+. "$KB_ROOT/lib/os/load.sh"; os_load
+MODDIR=${MODDIR:-$(os_moddir "$KVER")}
 if [ -z "${DST:-}" ]; then
   if   [ -f "$MODDIR/amdgpu.ko.zst" ]; then DST="$MODDIR/amdgpu.ko.zst"
   elif [ -f "$MODDIR/amdgpu.ko" ];     then DST="$MODDIR/amdgpu.ko"
@@ -56,7 +58,7 @@ if [ "$DKMS" = 1 ]; then
   for v in $(dkms status -m rvocs-kfd-p2p 2>/dev/null | awk -F'[/,]' '{print $2}'); do dkms remove -m rvocs-kfd-p2p -v "$v" --all || true; done
   dkms add -m rvocs-kfd-p2p -v "$PV"; dkms build -m rvocs-kfd-p2p -v "$PV" -k "$KVER"
   dkms install -m rvocs-kfd-p2p -v "$PV" -k "$KVER" --force
-  depmod -a "$KVER"; command -v update-initramfs >/dev/null && update-initramfs -u -k "$KVER" || true
+  os_refresh_module_deps "$KVER"
   echo "DKMS installed into /lib/modules/$KVER/updates/dkms (overrides in-tree). Reboot required."
   exit 0
 fi
@@ -73,6 +75,5 @@ else
   install -m 644 -o root -g root "$TMPK" "$DST"
 fi
 rm -f "$TMPK"
-depmod -a "$KVER"
-if command -v update-initramfs >/dev/null; then update-initramfs -u -k "$KVER"; elif command -v dracut >/dev/null; then dracut -f; else echo "WARN: regenerate initramfs manually"; fi
+os_refresh_module_deps "$KVER"
 echo "installed $DST"; echo "REBOOT required. NEVER modprobe -r amdgpu on this platform."
