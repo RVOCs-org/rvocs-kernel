@@ -1,0 +1,131 @@
+Package: rvocs-kfd-p2p-follow
+Architecture: all
+Version: 0.1.0-2
+Priority: optional
+Section: kernel
+Maintainer: RVOCs <kernel@rvocs.org>
+Installed-Size: 40
+Depends: apt, dpkg
+Filename: pool/main/rvocs-kfd-p2p-follow/rvocs-kfd-p2p-follow_0.1.0-2_all.deb
+Size: 2404
+MD5sum: c007a6f94ab8f8ea02940a5f81219d81
+SHA1: 3eed9f6cba1867a508c2f1d3a62e3364425c81b3
+SHA256: f84c0d98830b6f2222b9f361e95e45f2ddc74978a38360fd8a76576a6dc0540f
+SHA512: 9d2ea997ed6a2773ec94ac8d68090283bba5fce9bfec26f800c635f9eae503472d0ed278fce1689a4d82a198b590df8e2bd18723e2ee6712787fed4fc84bb34a
+Homepage: https://github.com/RVOCs-org/rvocs-kernel
+Description: RVOCs kernel patch follow-up (install once, stay patched)
+ Installs an apt hook that installs rvocs-kfd-p2p-modules-<kver> for every
+ installed kernel. Install this package once: from then on, kernel upgrades
+ pull the matching patched amdgpu module automatically as soon as the repo
+ publishes it. Purge to stop following (installed module packages stay).
+
+Package: rvocs-kfd-p2p-modules-7.0.0-31-generic
+Architecture: riscv64
+Version: 0.1.0-2
+Priority: optional
+Section: kernel
+Maintainer: RVOCs <kernel@rvocs.org>
+Installed-Size: 8652
+Depends: linux-image-7.0.0-31-generic
+Filename: pool/main/rvocs-kfd-p2p-modules-7.0.0-31-generic/rvocs-kfd-p2p-modules-7.0.0-31-generic_0.1.0-2_riscv64.deb
+Size: 8737952
+MD5sum: da719d88c0855c33a376a83e3a55b103
+SHA1: 5c382b017fee8ddc117cfe4f3dca02317acc2a61
+SHA256: 13d37ecfd36d9319556d944e43e1146454fe4ca29412c71e8570196be4228b99
+SHA512: 40c4576580bdea429d033acfa7ab5dbc7c4c6e0075b114f8f0968bc95638c460398dc50e3dcce273e0bbec6c86617c1819634bfc8655e832e95cd3313e3878a4
+Homepage: https://github.com/RVOCs-org/rvocs-kernel
+Description: RVOCs patched amdgpu module for 7.0.0-31-generic
+ Host kernel enablement package: KFD indirect-link fix (amdkfd-indirect-link).
+ Built against 7.0.0-31-generic (linux-source 7.0.0-31.31); installed under
+ /lib/modules/7.0.0-31-generic/updates/drm/amd/amdgpu/ so it shadows the in-tree module
+ without touching the linux-modules-7.0.0-31-generic package.
+ Purging this package restores the stock driver at the next boot.
+
+Package: rvocs-kfd-p2p-modules-7.0.0-34-generic
+Architecture: riscv64
+Version: 0.1.0-2
+Priority: optional
+Section: kernel
+Maintainer: RVOCs <kernel@rvocs.org>
+Installed-Size: 8652
+Depends: linux-image-7.0.0-34-generic
+Filename: pool/main/rvocs-kfd-p2p-modules-7.0.0-34-generic/rvocs-kfd-p2p-modules-7.0.0-34-generic_0.1.0-2_riscv64.deb
+Size: 8737980
+MD5sum: fc70f5dbafef6ac1091b9b730f09946b
+SHA1: 91f8e1e2a455aa7aa3c86358e708f9c19aad0900
+SHA256: 4cc0454194cf84609a2bb08e46a9c225f820dd90158888e19e0c710d5d57ca87
+SHA512: 5fcf7cd059df185399a08defaf94d20582e3e6cd282f8371b6265bd79b443eba814bd07d611b22f71b4043e585e93dad2e18bbd056848c04fb9ffcdfab126abf
+Homepage: https://github.com/RVOCs-org/rvocs-kernel
+Description: RVOCs patched amdgpu module for 7.0.0-34-generic
+ Host kernel enablement package: KFD indirect-link fix (amdkfd-indirect-link).
+ Built against 7.0.0-34-generic (linux-source 7.0.0-34.34); installed under
+ /lib/modules/7.0.0-34-generic/updates/drm/amd/amdgpu/ so it shadows the in-tree module
+ without touching the linux-modules-7.0.0-34-generic package.
+ Purging this package restores the stock driver at the next boot.
+
+Package: rvocs-kfd-p2p-modules-7.0.0-38-generic
+Architecture: riscv64
+Version: 0.1.0-2
+Priority: optional
+Section: kernel
+Maintainer: RVOCs <kernel@rvocs.org>
+Installed-Size: 8800
+Depends: linux-image-7.0.0-38-generic
+Filename: pool/main/rvocs-kfd-p2p-modules-7.0.0-38-generic/rvocs-kfd-p2p-modules-7.0.0-38-generic_0.1.0-2_riscv64.deb
+Size: 8856220
+MD5sum: a7f23b141b94c6f66ddc96135b04feab
+SHA1: debcc43a4bc5940c741334dc2391ae609b05e283
+SHA256: b8e160853041263687aa1c9887565c38905aa8108cc3f59c09a04f249caf520f
+SHA512: 253599d821f7690a8c2417ed57fd50ee7fd3dd5672831b37730526dce84de6650bfb27dabd75210eae3482237daf60f7808ead9974222b07f9f850cb7ff28a3f
+Homepage: https://github.com/RVOCs-org/rvocs-kernel
+Description: RVOCs patched amdgpu module for 7.0.0-38-generic
+ Host kernel enablement package: KFD indirect-link fix (amdkfd-indirect-link).
+ Built against 7.0.0-38-generic (linux-source 7.0.0-38.38); installed under
+ /lib/modules/7.0.0-38-generic/updates/drm/amd/amdgpu/ so it shadows the in-tree module
+ without touching the linux-modules-7.0.0-38-generic package.
+ Purging this package restores the stock driver at the next boot.
+
+Package: rvocs-kfd-p2p-modules-7.0.0-42-generic
+Architecture: riscv64
+Version: 0.1.0-2
+Priority: optional
+Section: kernel
+Maintainer: RVOCs <kernel@rvocs.org>
+Installed-Size: 8424
+Depends: linux-image-7.0.0-42-generic
+Filename: pool/main/rvocs-kfd-p2p-modules-7.0.0-42-generic/rvocs-kfd-p2p-modules-7.0.0-42-generic_0.1.0-2_riscv64.deb
+Size: 8411792
+MD5sum: 76411e115bc0cb62375865ce6b6a824b
+SHA1: deaf3ebeeefb4b314bcd7977eec060d3b97c3ea1
+SHA256: 124d49fe673dd8f0adb243f4117f8599d2a21d3c1e80a9589bffe122572ace54
+SHA512: ffc393b50410276478412687c40292bd15bea1b6c074d3fe369d139448e89155145cedad235148615306b9f6922d174ad505ff54fadf7d8b6e86b6da1cc4f7a6
+Homepage: https://github.com/RVOCs-org/rvocs-kernel
+Description: RVOCs patched amdgpu module for 7.0.0-42-generic
+ Host kernel enablement package: KFD indirect-link fix (amdkfd-indirect-link).
+ Built against 7.0.0-42-generic (linux-source 7.0.0-42.42); installed under
+ /lib/modules/7.0.0-42-generic/updates/drm/amd/amdgpu/ so it shadows the in-tree module
+ without touching the linux-modules-7.0.0-42-generic package.
+ Purging this package restores the stock driver at the next boot.
+
+Package: rvocs-kfd-p2p-modules-7.0.0-43-generic
+Architecture: riscv64
+Version: 0.1.0-2
+Priority: optional
+Section: kernel
+Maintainer: RVOCs <kernel@rvocs.org>
+Installed-Size: 8624
+Depends: linux-image-7.0.0-43-generic
+Filename: pool/main/rvocs-kfd-p2p-modules-7.0.0-43-generic/rvocs-kfd-p2p-modules-7.0.0-43-generic_0.1.0-2_riscv64.deb
+Size: 8622942
+MD5sum: 2d50d1c13a7f98a7d61b42ff53703d0e
+SHA1: e00dcb0d3aa14999eed764817337be8e5b281849
+SHA256: 8e75862fe15ac579594dac9e1ba32b3045d8c624e9a958454cb76a1ebd987982
+SHA512: af3f9199fff0c8ebdea047077da8534c0c8544e587a2d29197f6aae716eddcc0de21cca1ddfbf0d654c31178fbdc2f589c38247b55081a2b8f21a3169d31b568
+Homepage: https://github.com/RVOCs-org/rvocs-kernel
+Description: RVOCs patched amdgpu module for 7.0.0-43-generic
+ Host kernel enablement package: KFD indirect-link fix (amdkfd-indirect-link).
+ Built against 7.0.0-43-generic (linux-source 7.0.0-43.43); installed under
+ /lib/modules/7.0.0-43-generic/updates/drm/amd/amdgpu/ so it shadows the in-tree module
+ without touching the linux-modules-7.0.0-43-generic package.
+ Purging this package restores the stock driver at the next boot.
+

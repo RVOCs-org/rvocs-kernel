@@ -1,0 +1,24 @@
+Architectures: riscv64
+Codename: rvocs
+Components: main
+Date: Thu, 10 Dec 2026 06:30:44 +0000
+Description: RVOCs patched amdgpu modules (package-per-ABI)
+Label: RVOCs host kernel enablement
+Origin: RVOCs
+Suite: stable
+MD5Sum:
+ fe9141837b907964ab3d4cc03bb17e77              218 Release
+ 14e1a93e6f9789b215e676c9e304e54e             6655 main/binary-riscv64/Packages
+ 0d0befbf4cddbba9b34d3b9730774fd3             1958 main/binary-riscv64/Packages.gz
+SHA1:
+ 7e4c6c4006c3dd8848049addb65b5d0ee96098d6              218 Release
+ 0cc901bbc86f06c2cfd1aaa17baa7da6f6df3b59             6655 main/binary-riscv64/Packages
+ 96205713169219f274a2dc46300129231bae0c2a             1958 main/binary-riscv64/Packages.gz
+SHA256:
+ 77a9c57e9ac8d1ca04226a27667e4df0a715e544fbbe5d1741ef56fbcbaebcc0              218 Release
+ 4583dcf525707b2972e535d9f8210024dc1caac4fbeb601017d481410e50a72d             6655 main/binary-riscv64/Packages
+ efd708839dd0aca57601dfcdd1f3e4ff35ae0543d96982d5a2932cd55151e80d             1958 main/binary-riscv64/Packages.gz
+SHA512:
+ 2d7806d9477fba6801acb432d241ed4af5dd461d59967ecd3dfd6f0e2f5b359bd91b92c9103fa24a852a6fd1be782999b600839da6275eb31edc6d77f509ac88              218 Release
+ af87dd23db02c3cce63e7bcb48afeafe5daff72ac2c641cb8eae0db3284808edf68d08687f28a3eb08bf2e4b57b0ae9cc9436686824751b74234807ac5aa4981             6655 main/binary-riscv64/Packages
+ bfd586f6f241a41e997ede045920ec7b3fef2a37a9e04b7159ffc31c7c7e2bd3c2761d0480b6df68a2f812590492b1610d3f848a47f25ee144e6577cc922808b             1958 main/binary-riscv64/Packages.gz
